@@ -1,0 +1,8 @@
+{% for field in form %}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span style="color:#e03131; margin-left:2px;">*</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<span style="font-size:11px;color:var(--muted);">{{ field.help_text|safe }}</span>{% endif %}
+  {% if field.errors %}<span style="font-size:11.5px;color:var(--danger);">{{ field.errors.0 }}</span>{% endif %}
+</div>
+{% endfor %}

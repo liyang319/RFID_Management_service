@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title|default:"数据概览" }} · 民爆企业服务平台</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12a8 8 0 0 1 16 0"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M10 12a2 2 0 0 1 4 0"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">民爆企业服务平台</div>
+        <div class="brand-sub">RFID LIFECYCLE PLATFORM</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-group-title">概 览</div>
+        <a class="nav-item {% if active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+          {% include "core/_icon.html" with name="dashboard" %}<span>数据概览</span>
+        </a>
+        <a class="nav-item {% if active == 'bigscreen' %}active{% endif %}" href="{% url 'bigscreen' %}" target="_blank">
+          {% include "core/_icon.html" with name="screen" %}<span>数据大屏</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">终端管理</div>
+        <a class="nav-item {% if active == 'devices' %}active{% endif %}" href="{% url 'devices' %}">
+          {% include "core/_icon.html" with name="devices" %}<span>终端设备管理</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">标签打印</div>
+        <a class="nav-item {% if active == 'print_templates' %}active{% endif %}" href="{% url 'print_templates' %}">
+          {% include "core/_icon.html" with name="printer" %}<span>打印模板管理</span>
+        </a>
+        <a class="nav-item {% if active == 'print_dispatches' %}active{% endif %}" href="{% url 'print_dispatches' %}">
+          {% include "core/_icon.html" with name="send" %}<span>打印下发记录</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">数据采集</div>
+        <a class="nav-item {% if active == 'imports' %}active{% endif %}" href="{% url 'imports' %}">
+          {% include "core/_icon.html" with name="upload" %}<span>原有数据导入</span>
+        </a>
+        <a class="nav-item {% if active == 'transport' %}active{% endif %}" href="{% url 'transport' %}">
+          {% include "core/_icon.html" with name="truck" %}<span>运输监控</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">数据管理</div>
+        <a class="nav-item {% if active == 'products' %}active{% endif %}" href="{% url 'products' %}">
+          {% include "core/_icon.html" with name="tag" %}<span>生命周期查询</span>
+        </a>
+        <a class="nav-item {% if active == 'statistics' %}active{% endif %}" href="{% url 'statistics' %}">
+          {% include "core/_icon.html" with name="stats" %}<span>数据统计</span>
+        </a>
+        <a class="nav-item {% if active == 'reports' %}active{% endif %}" href="{% url 'reports' %}">
+          {% include "core/_icon.html" with name="report" %}<span>统计报表</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">告警通知</div>
+        <a class="nav-item {% if active == 'alerts' %}active{% endif %}" href="{% url 'alerts' %}">
+          {% include "core/_icon.html" with name="bell" %}<span>告警中心</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">系统设置</div>
+        <a class="nav-item {% if active == 'settings_enterprises' %}active{% endif %}" href="{% url 'settings_enterprises' %}">
+          {% include "core/_icon.html" with name="building" %}<span>企业管理</span>
+        </a>
+        <a class="nav-item {% if active == 'settings_warehouses' %}active{% endif %}" href="{% url 'settings_warehouses' %}">
+          {% include "core/_icon.html" with name="warehouse" %}<span>仓库管理</span>
+        </a>
+        <a class="nav-item {% if active == 'settings_product_types' %}active{% endif %}" href="{% url 'settings_product_types' %}">
+          {% include "core/_icon.html" with name="layers" %}<span>产品类型</span>
+        </a>
+        <a class="nav-item {% if active == 'settings_users' %}active{% endif %}" href="{% url 'settings_users' %}">
+          {% include "core/_icon.html" with name="users" %}<span>用户管理</span>
+        </a>
+        <a class="nav-item {% if active == 'settings_integrations' %}active{% endif %}" href="{% url 'settings_integrations' %}">
+          {% include "core/_icon.html" with name="link" %}<span>数据对接</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      V1.2.0 Demo<br>RFID 全生命周期数字化管理
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="菜单">
+        {% include "core/_icon.html" with name="menu" %}
+      </button>
+      <div class="page-heading">
+        <span class="crumb">民爆企业服务平台 / {{ page_title|default:"数据概览" }}</span>
+        <h2>{{ page_title|default:"数据概览" }}</h2>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn" href="{% url 'alerts' %}" title="告警中心">
+          {% include "core/_icon.html" with name="bell" %}
+          {% if open_alert_count %}<span class="dot"></span>{% endif %}
+        </a>
+        <div class="user-chip">
+          <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
+          <div class="user-meta">
+            <b>{{ user.get_full_name|default:user.username }}</b>
+            <span><span class="role-tag {{ user.role }}">{{ user.role_label }}</span></span>
+          </div>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="logout-btn" type="submit">
+            {% include "core/_icon.html" with name="logout" %}退出
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

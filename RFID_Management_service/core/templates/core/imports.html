@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>工厂原有数据导入</h2>
+    <p>批量导入历史产品数据，自动校验字段完整性与 EPC 唯一性并生成导入记录</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'import_template_download' %}">{% include "core/_icon.html" with name="download" %}下载导入模板</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>上传数据文件</h3><span class="sub">支持 .xlsx 格式，单次最多 1000 条</span></div>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="field" style="margin-bottom:16px;">
+          <label>Excel 数据文件</label>
+          <input class="form-control" type="file" name="data_file" accept=".xlsx" required style="height:auto; padding:9px 12px;">
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label>重复处理策略</label>
+          <select class="form-control" name="duplicate_strategy">
+            <option value="skip">跳过重复（EPC 已存在则跳过）</option>
+            <option value="update">覆盖更新（EPC 已存在则更新字段）</option>
+            <option value="new">仅导入新数据</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="upload" %}开始导入</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>导入说明</h3><span class="sub">字段映射与校验规则</span></div>
+    </div>
+    <div class="card-body">
+      <ul class="help-list">
+        <li>支持列名：EPC号、TID号、产品类型、规格型号、生产厂家、许可证号、生产日期、批号、包装方式、数量</li>
+        <li>EPC 号为必填唯一标识，重复策略决定已存在数据的处理方式</li>
+        <li>导入成功后自动生成"已生产"生命周期节点</li>
+        <li>校验失败的数据行将计入失败数量，可下载模板修正后重新导入</li>
+      </ul>
+      <div style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;"><span>数据校验</span><span>字段完整性 · EPC 唯一性</span></div>
+        <div class="progress-line"><span style="width:100%;"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <div class="card-header">
+    <div class="titles"><h3>导入记录</h3><span class="sub">历史导入批次与结果统计</span></div>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>文件名</th>
+          <th>操作人</th>
+          <th>总数</th>
+          <th>成功</th>
+          <th>跳过</th>
+          <th>失败</th>
+          <th>状态</th>
+          <th>导入时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in page_obj %}
+        <tr>
+          <td class="strong">{{ rec.filename }}</td>
+          <td>{{ rec.operator.username|default:"系统" }}</td>
+          <td>{{ rec.total }}</td>
+          <td><span class="badge no-dot st-stored">{{ rec.success_count }}</span></td>
+          <td>{{ rec.skipped_count }}</td>
+          <td>{{ rec.failed_count }}</td>
+          <td>
+            {% if rec.status == 'success' %}<span class="badge st-stored">导入完成</span>
+            {% elif rec.status == 'partial' %}<span class="badge st-shipped">部分失败</span>
+            {% else %}<span class="badge st-abnormal">导入失败</span>{% endif %}
+          </td>
+          <td>{{ rec.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty">{% include "core/_icon.html" with name="upload" %}<p>暂无导入记录</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

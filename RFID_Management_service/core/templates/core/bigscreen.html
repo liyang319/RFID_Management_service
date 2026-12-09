@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据大屏 · 民用爆炸品企业服务管理平台</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="bigscreen-body">
+<div class="bigscreen">
+  <header class="screen-header">
+    <a class="screen-back" href="{% url 'dashboard' %}">← 返回控制台</a>
+    <div class="screen-title">
+      民用爆炸品全生命周期数据大屏
+      <small>RFID PRODUCT LIFECYCLE MONITORING</small>
+    </div>
+    <div class="screen-meta">实时时间 <b id="screenClock">--</b></div>
+  </header>
+
+  <section class="screen-kpis">
+    <div class="kpi accent">
+      <div class="k-label">产品总数</div>
+      <div class="k-value" data-count="{{ total_products }}">0</div>
+      <div class="k-foot">已纳入全生命周期管理</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">在线设备</div>
+      <div class="k-value" data-count="{{ online_devices }}">0</div>
+      <div class="k-foot">设备总数 {{ total_devices }} 台</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">运输中产品</div>
+      <div class="k-value" data-count="{{ transporting }}">0</div>
+      <div class="k-foot">实时位置持续上报</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">待处理告警</div>
+      <div class="k-value" data-count="{{ open_alert_count }}">0</div>
+      <div class="k-foot">需及时处置</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">接入终端</div>
+      <div class="k-value" data-count="{{ total_devices }}">0</div>
+      <div class="k-foot">通道机 / 廊机 / 手持 / 大屏</div>
+    </div>
+  </section>
+
+  <div class="screen-grid">
+    <div class="screen-col">
+      <div class="panel">
+        <div class="panel-head"><span class="bar"></span><h3>生命周期状态分布</h3><span class="more">REAL-TIME</span></div>
+        <div class="panel-body">
+          <div class="screen-status-list">
+            {% for item in status_dist %}
+            <div class="sc-row">
+              <div class="n"><i style="background: {{ item.color }}"></i>{{ item.label }}</div>
+              <div class="t"><div class="f" style="width: {{ item.percent }}%; background: {{ item.color }}"></div></div>
+              <div class="v">{{ item.value }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="bar"></span><h3>在线终端</h3><span class="more">{{ online_devices }} / {{ total_devices }}</span></div>
+        <div class="panel-body">
+          <div class="screen-device">
+            {% for d in online_device_list %}
+            <div class="d"><i></i><span class="name">{{ d.name }}</span><span class="ty">{{ d.get_device_type_display }}</span></div>
+            {% empty %}
+            <div class="d"><span class="name">暂无在线设备</span></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-col center">
+      <div class="panel">
+        <div class="panel-head"><span class="bar"></span><h3>产品地理分布热力图</h3><span class="more">GEO DISTRIBUTION</span></div>
+        <div class="panel-body">
+          <div class="screen-map">
+            <span class="pulse" style="left: 28%; top: 38%;"></span>
+            <span class="pulse" style="left: 44%; top: 55%;"></span>
+            <span class="pulse" style="left: 61%; top: 34%;"></span>
+            <span class="pulse" style="left: 70%; top: 62%;"></span>
+            <span class="pulse" style="left: 37%; top: 70%;"></span>
+            <div class="map-legend"><span><i></i>生产/存储点</span><span><i style="background:#ffc078;box-shadow:0 0 8px #ffc078;"></i>使用/爆破点</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel screen-chart">
+        <div class="panel-head"><span class="bar"></span><h3>近 7 日生产趋势</h3><span class="more">PRODUCTION TREND</span></div>
+        <div class="panel-body">
+          {{ trend|json_script:"trend-data" }}
+          <div data-chart="columns" data-source="trend-data" data-key="produced"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-col">
+      <div class="panel">
+        <div class="panel-head"><span class="bar"></span><h3>实时上报数据</h3><span class="more">LIVE FEED</span></div>
+        <div class="panel-body">
+          <div class="screen-list">
+            {% for e in recent_events %}
+            <div class="li">
+              <span class="epc">{{ e.product.epc }}</span>
+              <span class="tag st-{{ e.status }}">{{ e.get_status_display }}</span>
+              <span class="dt">{{ e.occurred_at|date:"H:i" }}</span>
+            </div>
+            {% empty %}
+            <div class="li"><span class="epc">暂无实时上报</span></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="bar"></span><h3>告警信息</h3><span class="more">ALERTS</span></div>
+        <div class="panel-body">
+          <div class="screen-alert">
+            {% for a in recent_alerts %}
+            <div class="a">
+              <span class="lv {{ a.level }}">{{ a.get_level_display }}</span>
+              <span class="txt">{{ a.title }}</span>
+              <span class="t">{{ a.created_at|date:"H:i" }}</span>
+            </div>
+            {% empty %}
+            <div class="a"><span class="txt">暂无告警信息</span></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="bar"></span><h3>在途运输任务</h3><span class="more">{{ transport_list|length }} 单</span></div>
+        <div class="panel-body">
+          <div class="screen-device">
+            {% for t in transport_list %}
+            <div class="d"><i style="background:#49e1ff;box-shadow:0 0 8px #49e1ff;"></i><span class="name">{{ t.vehicle_plate|default:t.transport_id }}</span><span class="ty">{{ t.speed }} km/h</span></div>
+            {% empty %}
+            <div class="d"><span class="name">暂无在途任务</span></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

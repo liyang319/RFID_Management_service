@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>数据统计</h2>
+    <p>基于生命周期状态数据，按状态、时间、企业、产品类型进行多维统计</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'reports' %}">{% include "core/_icon.html" with name="report" %}生成报表</a>
+    <a class="btn btn-primary" href="{% url 'products' %}">{% include "core/_icon.html" with name="tag" %}明细查询</a>
+  </div>
+</div>
+
+<div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+  <div class="stat-card">
+    <div class="stat-icon tint-blue">{% include "core/_icon.html" with name="box" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">产品样本总数</div>
+      <div class="stat-value">{{ total_products }}<small>件</small></div>
+      <div class="stat-foot">覆盖全部生命周期状态</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tint-green">{% include "core/_icon.html" with name="check" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">数据正常率</div>
+      <div class="stat-value">{{ normal_rate }}<small>%</small></div>
+      <div class="stat-foot">非异常状态产品占比</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tint-purple">{% include "core/_icon.html" with name="activity" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">全流程完成率</div>
+      <div class="stat-value">{{ finished_rate }}<small>%</small></div>
+      <div class="stat-foot">已销售 / 已使用产品占比</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>月度生产 / 入库趋势</h3><span class="sub">近 6 个月上报数量</span></div>
+      <div class="actions">
+        <span class="badge no-dot st-produced">生产</span>
+        <span class="badge no-dot st-stored">入库</span>
+      </div>
+    </div>
+    <div class="card-body">
+      {{ monthly|json_script:"monthly-data" }}
+      <div data-chart="line" data-source="monthly-data"
+           data-series='[{"name":"生产","key":"produced","color":"#2f6bff"},{"name":"入库","key":"stored","color":"#12b886"}]'></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>生命周期状态分布</h3><span class="sub">各状态产品数量与占比</span></div>
+    </div>
+    <div class="card-body">
+      {{ status_dist|json_script:"status-data" }}
+      <div class="donut-wrap">
+        <div data-chart="donut" data-source="status-data"></div>
+        <div class="status-list" style="flex:1; min-width: 160px;">
+          {% for item in status_dist %}
+          <div class="status-list-row">
+            <div class="name"><i style="background: {{ item.color }}"></i>{{ item.label }}</div>
+            <div class="track"><div class="fill" style="width: {{ item.percent }}%; background: {{ item.color }}"></div></div>
+            <div class="num">{{ item.value }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 even" style="margin-top:18px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>生产企业分布</h3><span class="sub">按产品数量排序 TOP 6</span></div>
+    </div>
+    <div class="card-body">
+      {{ enterprise_stats|json_script:"enterprise-data" }}
+      <div data-chart="bars" data-source="enterprise-data"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>产品类型分布</h3><span class="sub">按产品数量排序 TOP 6</span></div>
+    </div>
+    <div class="card-body">
+      {{ type_stats|json_script:"type-data" }}
+      <div data-chart="bars" data-source="type-data" data-color="linear-gradient(90deg,#7a5af8,#5b34c9)"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

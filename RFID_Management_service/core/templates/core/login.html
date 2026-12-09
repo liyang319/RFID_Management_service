@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · 民用爆炸品企业服务管理平台</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-hero">
+    <div class="hero-logo">
+      <div class="brand-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12a8 8 0 0 1 16 0"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M10 12a2 2 0 0 1 4 0"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <b>民用爆炸品企业服务管理平台</b>
+        <span>RFID LIFECYCLE DATA PLATFORM</span>
+      </div>
+    </div>
+    <h1 class="hero-title">以 RFID 标签为核心<br>构建民爆产品<em>全生命周期</em>数字化管理</h1>
+    <p class="hero-desc">汇聚产线通道机、廊机、手持终端上报数据，实现从生产下线、出入库、运输、销售到爆破使用的全链路追溯——来源可查、去向可追、状态可知、数据可溯。</p>
+    <div class="hero-points">
+      <div class="hero-point"><div class="num">EPC</div><div class="lbl">唯一标识追溯</div></div>
+      <div class="hero-point"><div class="num">8</div><div class="lbl">生命周期状态</div></div>
+      <div class="hero-point"><div class="num">4</div><div class="lbl">类接入终端</div></div>
+    </div>
+    <div class="hero-rings"><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-box">
+      <h1>欢迎登录</h1>
+      <p class="sub">请使用平台分配的账号进入管理控制台</p>
+
+      {% if error %}<div class="login-error">{{ error }}</div>{% endif %}
+
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="login-field">
+          <label for="id_username">账号</label>
+          {{ form.username }}
+        </div>
+        <div class="login-field">
+          <label for="id_password">密码</label>
+          {{ form.password }}
+        </div>
+        <div class="login-options">
+          <label><input type="checkbox" class="checkbox" checked> 保持登录状态</label>
+          <span>忘记密码请联系管理员</span>
+        </div>
+        <button class="login-btn" type="submit">登 录</button>
+      </form>
+
+      <div class="login-demo">
+        演示账号：<b>admin</b> / <b>admin123</b>（管理员）<br>
+        企业用户：<b>qiye</b> / <b>demo1234</b>　监管用户：<b>jianguan</b> / <b>demo1234</b>
+      </div>
+
+      <div class="login-copyright">© 2026 民用爆炸品企业服务管理平台 · V1.2.0 Demo</div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

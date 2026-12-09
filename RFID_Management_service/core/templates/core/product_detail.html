@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>产品详情</h2>
+    <p class="mono" style="margin-top:6px;">{{ product.epc }}</p>
+  </div>
+  <div class="head-actions">
+    <span class="badge no-dot st-{{ product.status }}">{{ product.get_status_display }}</span>
+    <a class="btn" href="{% url 'products' %}">{% include "core/_icon.html" with name="arrow-left" %}返回列表</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>基础信息</h3><span class="sub">标签写入与产品属性</span></div>
+    </div>
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="detail-item"><span class="k">EPC 号</span><span class="v mono">{{ product.epc }}</span></div>
+        <div class="detail-item"><span class="k">TID 号</span><span class="v mono">{{ product.tid|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">产品类型</span><span class="v">{{ product.product_type.name|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">规格型号</span><span class="v">{{ product.spec|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">生产厂家</span><span class="v">{{ product.manufacturer|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">许可证号</span><span class="v mono">{{ product.license_no|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">生产日期</span><span class="v">{{ product.production_date|date:"Y-m-d"|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">批号</span><span class="v mono">{{ product.batch_number|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">包装方式</span><span class="v">{{ product.package_method|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">数量</span><span class="v">{{ product.quantity }}</span></div>
+        <div class="detail-item"><span class="k">生产企业</span><span class="v">{{ product.enterprise.name|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">最近状态时间</span><span class="v">{{ product.status_time|date:"Y-m-d H:i:s"|default:"—" }}</span></div>
+        <div class="detail-item"><span class="k">当前经纬度</span><span class="v mono">{% if product.longitude %}{{ product.longitude }}, {{ product.latitude }}{% else %}—{% endif %}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>生命周期时间线</h3><span class="sub">共 {{ events|length }} 条状态记录</span></div>
+    </div>
+    <div class="card-body">
+      <div class="timeline">
+        {% for event in events %}
+        <div class="tl-item">
+          <div class="tl-head">
+            <span class="badge st-{{ event.status }}">{{ event.get_status_display }}</span>
+            <span class="tl-time">{{ event.occurred_at|date:"Y-m-d H:i:s" }}</span>
+          </div>
+          <div class="tl-desc">{{ event.description|default:"状态更新" }}</div>
+          <div class="tl-meta">
+            <span>来源：{{ event.source|default:"平台接入" }}</span>
+            <span>地点：{{ event.location|default:"—" }}</span>
+            {% if event.longitude %}<span>坐标：{{ event.longitude }}, {{ event.latitude }}</span>{% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty">{% include "core/_icon.html" with name="clock" %}<p>暂无生命周期记录</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

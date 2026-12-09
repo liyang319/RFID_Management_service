@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>数据对接配置</h2>
+    <p>配置公安部管理平台、行业监管平台等第三方接口地址、认证方式与同步策略</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-toggle="#integrationForm">{% include "core/_icon.html" with name="plus" %}新增对接</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="integrationForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header"><div class="titles"><h3>对接配置</h3><span class="sub">按对接平台要求填写接口与认证信息</span></div></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">保存配置</button>
+          <button class="btn" type="button" data-toggle="#integrationForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>平台名称</th><th>对接对象</th><th>接口地址</th><th>认证方式</th><th>同步方式</th><th>状态</th><th>最近同步</th></tr>
+      </thead>
+      <tbody>
+        {% for c in page_obj %}
+        <tr>
+          <td class="strong">{{ c.name }}</td>
+          <td>{{ c.target|default:"—" }}</td>
+          <td class="mono">{{ c.endpoint|default:"—" }}</td>
+          <td>{{ c.auth_type|default:"—" }}</td>
+          <td><span class="badge no-dot st-produced">{{ c.get_sync_mode_display }}</span></td>
+          <td>
+            {% if c.status == 'normal' %}<span class="status-pill online"><i></i>正常</span>
+            {% elif c.status == 'error' %}<span class="status-pill offline" style="color:var(--danger);"><i style="background:var(--danger);"></i>异常</span>
+            {% else %}<span class="status-pill offline"><i></i>未启用</span>{% endif %}
+          </td>
+          <td>{{ c.last_sync_at|date:"Y-m-d H:i"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty">{% include "core/_icon.html" with name="link" %}<p>暂无对接配置</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

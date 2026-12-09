@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>打印下发记录</h2>
+    <p>记录每次打印内容下发的目标产线、内容摘要与设备确认状态，支持全链路追溯</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-toggle="#dispatchForm">{% include "core/_icon.html" with name="send" %}下发打印内容</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="dispatchForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header">
+    <div class="titles"><h3>下发打印内容</h3><span class="sub">选择模板与目标分厂/产线，平台将内容推送至对应设备</span></div>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">确认下发</button>
+          <button class="btn" type="button" data-toggle="#dispatchForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="get" class="filter-row">
+    <div class="field">
+      <label>下发状态</label>
+      <select class="form-control" name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="search" %}查询</button>
+    <a class="btn" href="{% url 'print_dispatches' %}">重置</a>
+    <a class="btn" href="{% url 'print_templates' %}">{% include "core/_icon.html" with name="printer" %}模板管理</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>打印模板</th>
+          <th>目标分厂 / 产线</th>
+          <th>内容摘要</th>
+          <th>操作人</th>
+          <th>下发状态</th>
+          <th>下发时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in page_obj %}
+        <tr>
+          <td><div class="cell-main"><b>{{ d.template.name }}</b><span>{{ d.template.product_type|default:"—" }}</span></div></td>
+          <td>{{ d.factory_name }}</td>
+          <td>{{ d.summary|default:"—" }}</td>
+          <td>{{ d.operator.get_full_name|default:d.operator.username|default:"系统" }}</td>
+          <td>
+            {% if d.status == 'success' %}<span class="badge st-stored">已确认</span>
+            {% elif d.status == 'pending' %}<span class="badge st-shipped">待确认</span>
+            {% else %}<span class="badge st-abnormal">失败</span>{% endif %}
+          </td>
+          <td>{{ d.created_at|date:"Y-m-d H:i:s" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty">{% include "core/_icon.html" with name="send" %}<p>暂无下发记录</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

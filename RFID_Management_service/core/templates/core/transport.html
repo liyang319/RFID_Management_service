@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>运输监控</h2>
+    <p>由手持设备 / 车载终端实时上报运输任务位置、速度与状态，记录产品流转轨迹</p>
+  </div>
+  <div class="head-actions">
+    <span class="badge no-dot st-transporting">在途 {{ on_way_count }} 单</span>
+    <span class="badge no-dot st-abnormal">异常 {{ abnormal_count }} 单</span>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="get" class="filter-row">
+    <div class="field">
+      <label>运输状态</label>
+      <select class="form-control" name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="search" %}查询</button>
+    <a class="btn" href="{% url 'transport' %}">重置</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>运输任务号</th>
+          <th>车辆 / 驾驶员</th>
+          <th>运输线路</th>
+          <th>状态</th>
+          <th>产品数</th>
+          <th>速度</th>
+          <th>当前位置</th>
+          <th>更新时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in page_obj %}
+        <tr>
+          <td><div class="cell-main"><b class="mono">{{ t.transport_id }}</b><span>运输任务</span></div></td>
+          <td><div class="cell-main"><b>{{ t.vehicle_plate|default:"—" }}</b><span>{{ t.driver_name|default:"—" }}</span></div></td>
+          <td>{{ t.departure|default:"—" }} → {{ t.destination|default:"—" }}</td>
+          <td>
+            {% if t.status == 'on_way' %}<span class="badge st-transporting">在途</span>
+            {% elif t.status == 'departed' %}<span class="badge st-shipped">出发</span>
+            {% elif t.status == 'arrived' %}<span class="badge st-stored">到达</span>
+            {% else %}<span class="badge st-abnormal">异常</span>{% endif %}
+          </td>
+          <td>{{ t.product_count }}</td>
+          <td>{{ t.speed }} km/h</td>
+          <td class="mono">{% if t.longitude %}{{ t.longitude|floatformat:4 }}, {{ t.latitude|floatformat:4 }}{% else %}—{% endif %}</td>
+          <td>{{ t.updated_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty">{% include "core/_icon.html" with name="truck" %}<p>暂无运输任务</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

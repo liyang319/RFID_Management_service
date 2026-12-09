@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>统计报表</h2>
+    <p>按日/周/月/季/年生成产品状态、流向、库存与异常分析报表，支持导出与定时生成</p>
+  </div>
+  <div class="head-actions">
+    <span class="badge no-dot st-produced">支持 PDF / Excel / CSV</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>生成新报表</h3><span class="sub">选择报表类型与统计周期</span></div>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="field span-2">
+            <label>报表名称</label>
+            <input class="form-control" type="text" name="name" placeholder="例如：2026年12月产品状态汇总报表" required>
+          </div>
+          <div class="field">
+            <label>报表类型</label>
+            <select class="form-control" name="report_type">
+              {% for rt in report_types %}<option value="{{ rt }}">{{ rt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>统计周期</label>
+            <select class="form-control" name="period">
+              <option>本日</option><option>本周</option><option selected>本月</option><option>本季</option><option>本年</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>导出格式</label>
+            <select class="form-control" name="file_format">
+              {% for value, label in formats %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="report" %}立即生成</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="titles"><h3>报表类型说明</h3><span class="sub">覆盖平台核心统计维度</span></div>
+    </div>
+    <div class="card-body">
+      <ul class="help-list">
+        <li><b>产品状态汇总报表</b>：各生命周期状态产品数量与占比</li>
+        <li><b>产品流向追踪报表</b>：按企业/地域展示产品流转轨迹</li>
+        <li><b>库存快照报表</b>：指定时间点各仓库库存量</li>
+        <li><b>异常分析报表</b>：告警类型分布与处理时长</li>
+        <li><b>企业统计报表</b>：生产企业、销售、使用数量统计</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>报表名称</th>
+          <th>报表类型</th>
+          <th>统计周期</th>
+          <th>格式</th>
+          <th>状态</th>
+          <th>生成人</th>
+          <th>生成时间</th>
+          <th style="text-align:right;">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in page_obj %}
+        <tr>
+          <td class="strong">{{ r.name }}</td>
+          <td>{{ r.report_type }}</td>
+          <td>{{ r.period }}</td>
+          <td><span class="badge no-dot st-produced">{{ r.get_file_format_display }}</span></td>
+          <td><span class="badge st-stored">{{ r.status }}</span></td>
+          <td>{{ r.created_by.get_full_name|default:r.created_by.username|default:"系统" }}</td>
+          <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+          <td style="text-align:right;">
+            <a class="btn btn-sm" href="{% url 'report_download' r.id %}">{% include "core/_icon.html" with name="download" %}下载</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty">{% include "core/_icon.html" with name="report" %}<p>暂无报表，先在上方生成一份</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>用户管理</h2>
+    <p>创建管理员、企业用户与监管用户账号，分配角色与所属企业</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-toggle="#userForm">{% include "core/_icon.html" with name="plus" %}新增用户</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="userForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header"><div class="titles"><h3>创建用户账号</h3><span class="sub">密码需满足平台安全策略</span></div></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">创建账号</button>
+          <button class="btn" type="button" data-toggle="#userForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>账号 / 姓名</th><th>角色</th><th>所属企业</th><th>联系电话</th><th>账号状态</th><th>最近登录</th></tr>
+      </thead>
+      <tbody>
+        {% for u in page_obj %}
+        <tr>
+          <td>
+            <div class="cell-main"><b>{{ u.username }}</b><span>{{ u.get_full_name|default:"未填写姓名" }}</span></div>
+          </td>
+          <td><span class="role-tag {{ u.role }}">{{ u.role_label }}</span></td>
+          <td>{{ u.enterprise.name|default:"—" }}</td>
+          <td>{{ u.phone|default:"—" }}</td>
+          <td>
+            {% if u.is_active %}<span class="status-pill online"><i></i>启用</span>
+            {% else %}<span class="status-pill offline"><i></i>禁用</span>{% endif %}
+          </td>
+          <td>{{ u.last_login|date:"Y-m-d H:i"|default:"从未登录" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty">{% include "core/_icon.html" with name="users" %}<p>暂无用户</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

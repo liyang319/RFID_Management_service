@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>全生命周期数据概览</h2>
+    <p>以 EPC 号为核心汇聚生产、库存、运输、使用各环节上报数据</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'bigscreen' %}" target="_blank">{% include "core/_icon.html" with name="screen" %}打开数据大屏</a>
+    <a class="btn btn-primary" href="{% url 'products' %}">{% include "core/_icon.html" with name="search" %}查询产品</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon tint-blue">{% include "core/_icon.html" with name="tag" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">产品总数</div>
+      <div class="stat-value">{{ total_products }}<small>件</small></div>
+      <div class="stat-foot">今日新增 <b class="{% if product_delta < 0 %}down{% endif %}">{{ today_added }}</b> 件</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tint-green">{% include "core/_icon.html" with name="devices" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">在线终端设备</div>
+      <div class="stat-value">{{ online_devices }}<small>/ {{ total_devices }}</small></div>
+      <div class="stat-foot">在线率 <b>{{ device_online_rate }}%</b></div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tint-purple">{% include "core/_icon.html" with name="truck" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">运输中产品</div>
+      <div class="stat-value">{{ transporting }}<small>件</small></div>
+      <div class="stat-foot">实时轨迹持续上报</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tint-red">{% include "core/_icon.html" with name="bell" %}</div>
+    <div class="stat-body">
+      <div class="stat-label">待处理告警</div>
+      <div class="stat-value">{{ open_alert_count }}<small>条</small></div>
+      <div class="stat-foot">其中高危 <b class="down">{{ high_alerts }}</b> 条</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles">
+        <h3>近 7 日数据趋势</h3>
+        <span class="sub">生产 / 入库 / 出库上报数量</span>
+      </div>
+      <div class="actions">
+        <span class="badge no-dot st-produced">生产</span>
+        <span class="badge no-dot st-stored">入库</span>
+        <span class="badge no-dot st-shipped">出库</span>
+      </div>
+    </div>
+    <div class="card-body">
+      {{ trend|json_script:"trend-data" }}
+      <div data-chart="line" data-source="trend-data"
+           data-series='[{"name":"生产","key":"produced","color":"#2f6bff"},{"name":"入库","key":"stored","color":"#12b886"},{"name":"出库","key":"shipped","color":"#f59f00"}]'></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="titles">
+        <h3>生命周期状态分布</h3>
+        <span class="sub">八类状态实时占比</span>
+      </div>
+    </div>
+    <div class="card-body">
+      {{ status_dist|json_script:"status-data" }}
+      <div class="donut-wrap">
+        <div data-chart="donut" data-source="status-data"></div>
+        <div class="status-list" style="flex:1; min-width: 180px;">
+          {% for item in status_dist %}
+          <div class="status-list-row">
+            <div class="name"><i style="background: {{ item.color }}"></i>{{ item.label }}</div>
+            <div class="track"><div class="fill" style="width: {{ item.percent }}%; background: {{ item.color }}"></div></div>
+            <div class="num">{{ item.value }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top: 18px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="titles">
+        <h3>最近上报数据</h3>
+        <span class="sub">终端设备与手持设备最新采集记录</span>
+      </div>
+      <div class="actions"><a class="btn-ghost btn btn-sm" href="{% url 'products' %}">查看全部</a></div>
+    </div>
+    <div class="card-body">
+      <div class="feed">
+        {% for event in recent_events %}
+        <div class="feed-item">
+          <div class="feed-dot st-{{ event.status }}">{% include "core/_icon.html" with name="tag" %}</div>
+          <div class="feed-body">
+            <div class="row1">
+              <b class="mono">{{ event.product.epc }}</b>
+              <span class="badge st-{{ event.status }}">{{ event.get_status_display }}</span>
+            </div>
+            <div class="row2">
+              <span>{{ event.product.product_type.name|default:"未分类" }}</span>
+              <span>{{ event.source|default:"平台接入" }}</span>
+              <span>{{ event.location|default:"—" }}</span>
+            </div>
+          </div>
+          <div class="feed-time">{{ event.occurred_at|date:"m-d H:i" }}</div>
+        </div>
+        {% empty %}
+        <div class="empty">{% include "core/_icon.html" with name="box" %}<p>暂无上报数据</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <div class="titles">
+          <h3>设备类型概览</h3>
+          <span class="sub">各类终端接入数量</span>
+        </div>
+        <div class="actions"><a class="btn-ghost btn btn-sm" href="{% url 'devices' %}">设备管理</a></div>
+      </div>
+      <div class="card-body">
+        {{ device_type_dist|json_script:"device-type-data" }}
+        <div data-chart="bars" data-source="device-type-data"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="titles">
+          <h3>最新告警</h3>
+          <span class="sub">需要关注的异常事件</span>
+        </div>
+        <div class="actions"><a class="btn-ghost btn btn-sm" href="{% url 'alerts' %}">告警中心</a></div>
+      </div>
+      <div class="card-body">
+        <div class="feed">
+          {% for alert in recent_alerts %}
+          <div class="feed-item">
+            <div class="feed-dot {% if alert.level == 'high' %}tint-red{% elif alert.level == 'medium' %}tint-orange{% else %}tint-blue{% endif %}">{% include "core/_icon.html" with name="alert" %}</div>
+            <div class="feed-body">
+              <div class="row1"><b>{{ alert.title }}</b></div>
+              <div class="row2"><span>{{ alert.get_alert_type_display }}</span><span>{{ alert.device.name|default:alert.device.device_id|default:"—" }}</span></div>
+            </div>
+            <div class="feed-time">{{ alert.created_at|date:"m-d H:i" }}</div>
+          </div>
+          {% empty %}
+          <div class="empty">{% include "core/_icon.html" with name="check" %}<p>暂无告警，系统运行正常</p></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

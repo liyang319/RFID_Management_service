@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>告警中心</h2>
+    <p>汇聚写入校验失败、设备离线、运输异常与同步失败等告警，支持确认、处理、关闭闭环</p>
+  </div>
+  <div class="head-actions">
+    <span class="badge no-dot st-shipped">待处理 {{ open_count }} 条</span>
+    <span class="badge no-dot st-abnormal">高危 {{ high_count }} 条</span>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="get" class="filter-row">
+    <div class="field">
+      <label>告警级别</label>
+      <select class="form-control" name="level">
+        <option value="">全部级别</option>
+        {% for value, label in levels %}<option value="{{ value }}" {% if selected_level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>处理状态</label>
+      <select class="form-control" name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>告警类型</label>
+      <select class="form-control" name="type">
+        <option value="">全部类型</option>
+        {% for value, label in types %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="search" %}查询</button>
+    <a class="btn" href="{% url 'alerts' %}">重置</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>级别</th>
+          <th>告警内容</th>
+          <th>告警类型</th>
+          <th>关联对象</th>
+          <th>处理状态</th>
+          <th>告警时间</th>
+          <th style="text-align:right;">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in page_obj %}
+        <tr>
+          <td><span class="badge lv-{{ a.level }}">{{ a.get_level_display }}</span></td>
+          <td>
+            <div class="cell-main"><b>{{ a.title }}</b><span>{{ a.content|default:""|truncatechars:40 }}</span></div>
+          </td>
+          <td>{{ a.get_alert_type_display }}</td>
+          <td>
+            {% if a.device %}{{ a.device.name }}{% elif a.product %}<span class="mono">{{ a.product.epc }}</span>{% else %}—{% endif %}
+          </td>
+          <td><span class="badge al-{{ a.status }}">{{ a.get_status_display }}</span></td>
+          <td>{{ a.created_at|date:"Y-m-d H:i" }}</td>
+          <td style="text-align:right; white-space:nowrap;">
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="alert_id" value="{{ a.id }}">
+              {% if a.status == 'open' %}
+              <button class="btn btn-sm" name="action" value="confirm" type="submit">确认</button>
+              {% elif a.status == 'confirmed' %}
+              <button class="btn btn-sm" name="action" value="process" type="submit">处理</button>
+              {% endif %}
+              {% if a.status != 'closed' %}
+              <button class="btn btn-sm btn-danger" name="action" value="close" type="submit">关闭</button>
+              {% else %}
+              <span style="font-size:11.5px;color:var(--muted);">{{ a.handler }} 已关闭</span>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty">{% include "core/_icon.html" with name="check" %}<p>暂无告警记录</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

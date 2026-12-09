@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>产品生命周期查询</h2>
+    <p>以 EPC 号为唯一标识，检索产品从生产下线到最终使用的完整状态链</p>
+  </div>
+  <div class="head-actions">
+    <span class="badge no-dot st-produced">当前结果 {{ total_count }} 条</span>
+    <a class="btn" href="{% url 'statistics' %}">{% include "core/_icon.html" with name="stats" %}数据统计</a>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="get" class="filter-row">
+    <div class="field grow">
+      <label>EPC 号 / TID 号 / 批号</label>
+      <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="输入 EPC、TID 或批号精确/模糊查询">
+    </div>
+    <div class="field">
+      <label>生命周期状态</label>
+      <select class="form-control" name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>产品类型</label>
+      <select class="form-control" name="product_type">
+        <option value="">全部类型</option>
+        {% for pt in product_types %}
+        <option value="{{ pt.id }}" {% if selected_product_type == pt.id|stringformat:"s" %}selected{% endif %}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>生产企业</label>
+      <select class="form-control" name="enterprise">
+        <option value="">全部企业</option>
+        {% for e in enterprises %}
+        <option value="{{ e.id }}" {% if selected_enterprise == e.id|stringformat:"s" %}selected{% endif %}>{{ e.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>生产日期起</label>
+      <input class="form-control" type="date" name="date_from" value="{{ date_from }}">
+    </div>
+    <div class="field">
+      <label>生产日期止</label>
+      <input class="form-control" type="date" name="date_to" value="{{ date_to }}">
+    </div>
+    <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="search" %}查询</button>
+    <a class="btn" href="{% url 'products' %}">重置</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>EPC 号 / TID 号</th>
+          <th>产品类型 / 规格</th>
+          <th>生产厂家 / 批号</th>
+          <th>生产企业</th>
+          <th>当前状态</th>
+          <th>状态时间</th>
+          <th style="text-align:right;">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td>
+            <div class="cell-main">
+              <b class="mono">{{ p.epc }}</b>
+              <span class="mono">TID {{ p.tid|default:"—" }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="cell-main">
+              <b>{{ p.product_type.name|default:"未分类" }}</b>
+              <span>{{ p.spec|default:"—" }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="cell-main">
+              <b>{{ p.manufacturer|default:"—" }}</b>
+              <span>{{ p.batch_number|default:"—" }}</span>
+            </div>
+          </td>
+          <td>{{ p.enterprise.name|default:"—" }}</td>
+          <td><span class="badge st-{{ p.status }}">{{ p.get_status_display }}</span></td>
+          <td>{{ p.status_time|date:"Y-m-d H:i"|default:"—" }}</td>
+          <td style="text-align:right;">
+            <a class="btn btn-sm" href="{% url 'product_detail' p.epc %}">查看时间线</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty">{% include "core/_icon.html" with name="tag" %}<p>未查询到符合条件的产品</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

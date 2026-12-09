@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>终端设备管理</h2>
+    <p>统一管理产线通道机、廊机、手持设备与数据大屏的注册、认证与在线状态</p>
+  </div>
+  <div class="head-actions">
+    <span class="badge no-dot st-stored">在线 {{ online_count }} 台</span>
+    <span class="badge no-dot st-produced">设备总数 {{ total_count }} 台</span>
+    <button class="btn btn-primary" type="button" data-toggle="#deviceForm">{% include "core/_icon.html" with name="plus" %}注册设备</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="deviceForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header">
+    <div class="titles"><h3>设备注册</h3><span class="sub">提交设备唯一标识与安装信息，审核通过后分配认证凭证</span></div>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">提交注册</button>
+          <button class="btn" type="button" data-toggle="#deviceForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="get" class="filter-row">
+    <div class="field grow">
+      <label>设备编号 / 名称</label>
+      <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="搜索 SN 号或设备名称">
+    </div>
+    <div class="field">
+      <label>设备类型</label>
+      <select class="form-control" name="type">
+        <option value="">全部类型</option>
+        {% for value, label in device_types %}
+        <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>在线状态</label>
+      <select class="form-control" name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>所属企业</label>
+      <select class="form-control" name="enterprise">
+        <option value="">全部企业</option>
+        {% for e in enterprises %}
+        <option value="{{ e.id }}" {% if selected_enterprise == e.id|stringformat:"s" %}selected{% endif %}>{{ e.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="search" %}查询</button>
+    <a class="btn" href="{% url 'devices' %}">重置</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>设备</th>
+          <th>设备类型</th>
+          <th>所属企业 / 产线</th>
+          <th>安装位置</th>
+          <th>在线状态</th>
+          <th>固件版本</th>
+          <th>最近心跳</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for device in page_obj %}
+        <tr>
+          <td>
+            <div class="cell-main">
+              <b>{{ device.name }}</b>
+              <span class="mono">{{ device.device_id }}{% if device.ip_address %} · {{ device.ip_address }}{% endif %}</span>
+            </div>
+          </td>
+          <td>{{ device.get_device_type_display }}</td>
+          <td>
+            <div class="cell-main">
+              <b>{{ device.enterprise.name|default:"—" }}</b>
+              <span>{{ device.factory.name|default:"未绑定产线" }}</span>
+            </div>
+          </td>
+          <td>{{ device.location|default:"—" }}</td>
+          <td>
+            <span class="status-pill {{ device.status }}"><i></i>{{ device.get_status_display }}</span>
+          </td>
+          <td class="mono">{{ device.firmware_version|default:"—" }}</td>
+          <td>{{ device.last_heartbeat|date:"Y-m-d H:i"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty">{% include "core/_icon.html" with name="devices" %}<p>暂无符合条件的设备</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

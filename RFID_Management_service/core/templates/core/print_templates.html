@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>标签打印模板</h2>
+    <p>按分厂、产线维护标签打印内容模板，支持变量替换与定点下发</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-toggle="#templateForm">{% include "core/_icon.html" with name="plus" %}新建模板</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="templateForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header">
+    <div class="titles"><h3>新建打印模板</h3><span class="sub">模板字段将随打印信息下发至产线通道机并写入标签 USER 区</span></div>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">保存模板</button>
+          <button class="btn" type="button" data-toggle="#templateForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="get" class="filter-row">
+    <div class="field grow">
+      <label>模板名称</label>
+      <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="搜索模板名称">
+    </div>
+    <button class="btn btn-primary" type="submit">{% include "core/_icon.html" with name="search" %}查询</button>
+    <a class="btn" href="{% url 'print_templates' %}">重置</a>
+    <a class="btn" href="{% url 'print_dispatches' %}">{% include "core/_icon.html" with name="send" %}下发记录</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>模板名称</th>
+          <th>产品类型</th>
+          <th>所属企业</th>
+          <th>生产厂家 / 许可证号</th>
+          <th>包装方式 / 数量</th>
+          <th>更新时间</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tpl in page_obj %}
+        <tr>
+          <td><div class="cell-main"><b>{{ tpl.name }}</b><span class="mono">TEMPLATE-{{ tpl.id|stringformat:"04d" }}</span></div></td>
+          <td>{{ tpl.product_type|default:"—" }}</td>
+          <td>{{ tpl.enterprise.name|default:"—" }}</td>
+          <td>
+            <div class="cell-main"><b>{{ tpl.manufacturer|default:"—" }}</b><span>{{ tpl.license_no|default:"—" }}</span></div>
+          </td>
+          <td>{{ tpl.package_method|default:"—" }} / {{ tpl.quantity }}</td>
+          <td>{{ tpl.updated_at|date:"Y-m-d H:i" }}</td>
+          <td><span class="badge st-stored">已启用</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty">{% include "core/_icon.html" with name="printer" %}<p>暂无打印模板，点击右上角新建</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

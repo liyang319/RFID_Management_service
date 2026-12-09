@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>仓库管理</h2>
+    <p>维护仓库名称、位置、容量与经纬度，用于入库/出库数据归属与库存统计</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-toggle="#warehouseForm">{% include "core/_icon.html" with name="plus" %}新增仓库</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="warehouseForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header"><div class="titles"><h3>仓库信息</h3><span class="sub">填写仓库容量与地理坐标</span></div></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">保存仓库</button>
+          <button class="btn" type="button" data-toggle="#warehouseForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>仓库名称</th><th>所属企业</th><th>位置</th><th>容量(件)</th><th>经纬度</th></tr>
+      </thead>
+      <tbody>
+        {% for w in page_obj %}
+        <tr>
+          <td class="strong">{{ w.name }}</td>
+          <td>{{ w.enterprise.name|default:"—" }}</td>
+          <td>{{ w.address|default:"—" }}</td>
+          <td>{{ w.capacity }}</td>
+          <td class="mono">{% if w.longitude %}{{ w.longitude }}, {{ w.latitude }}{% else %}—{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty">{% include "core/_icon.html" with name="warehouse" %}<p>暂无仓库信息</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

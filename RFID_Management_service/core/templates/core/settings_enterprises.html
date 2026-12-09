@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head">
+  <div class="intro">
+    <h2>企业管理</h2>
+    <p>维护生产企业、销售公司、爆破公司、科研单位等主体的基本信息与许可证</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-toggle="#enterpriseForm">{% include "core/_icon.html" with name="plus" %}新增企业</button>
+  </div>
+</div>
+
+<div class="card form-panel" id="enterpriseForm" {% if not form.errors %}hidden{% endif %}>
+  <div class="card-header"><div class="titles"><h3>企业信息</h3><span class="sub">填写企业名称、类型与许可证信息</span></div></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">保存企业</button>
+          <button class="btn" type="button" data-toggle="#enterpriseForm">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>企业名称</th><th>企业类型</th><th>许可证号</th><th>地址</th><th>联系人 / 电话</th><th>创建时间</th></tr>
+      </thead>
+      <tbody>
+        {% for e in page_obj %}
+        <tr>
+          <td class="strong">{{ e.name }}</td>
+          <td><span class="badge no-dot st-produced">{{ e.get_enterprise_type_display }}</span></td>
+          <td class="mono">{{ e.license_no|default:"—" }}</td>
+          <td>{{ e.address|default:"—" }}</td>
+          <td><div class="cell-main"><b>{{ e.contact|default:"—" }}</b><span>{{ e.phone|default:"—" }}</span></div></td>
+          <td>{{ e.created_at|date:"Y-m-d" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty">{% include "core/_icon.html" with name="building" %}<p>暂无企业信息</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}
